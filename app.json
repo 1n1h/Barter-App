@@ -1,1 +1,40 @@
-{"expo":{"name":"Barter","scheme":"barter","slug":"barter-app","orientation":"portrait","userInterfaceStyle":"light","plugins":["expo-router",["expo-image-picker",{"microphonePermission":false,"photosPermission":"Select a photo for your Barter listing."}]]}}
+{
+  "expo": {
+    "name": "Barter",
+    "scheme": "barter",
+    "slug": "barter-app",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "microphonePermission": false,
+          "photosPermission": "Select a photo for your Barter listing.",
+          "cameraPermission": false
+        }
+      ]
+    ],
+    "owner": "tbrownbmc_ceo",
+    "version": "1.0.0",
+    "icon": "./assets/barter.png",
+    "ios": {
+      "bundleIdentifier": "com.tbrownbmc.barter",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "53a0775b-6867-4cdb-83b1-6f64e684c8ed"
+      }
+    }
+  }
+}

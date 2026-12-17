@@ -35,6 +35,7 @@ import { Brand, Deck, orange } from "../Deck";
 const tabs = ["Discover", "Inventory", "Matches", "Inbox"];
 const icons = [Search, Box, ArrowRightLeft, MessageCircle];
 const initial = {
+  introduced: false,
   saved: [] as number[],
   likes: [] as number[],
   mine: inventory,
@@ -128,7 +129,7 @@ export default function Home() {
   useEffect(() => {
     Storage.getItem("barter-v1")
       .then((v) => {
-        if (v) set(JSON.parse(v));
+        if (v) set({ ...initial, ...JSON.parse(v) });
         load(true);
       })
       .catch(() => warn("Local storage unavailable"));
@@ -190,6 +191,81 @@ export default function Home() {
     write("");
     show("Conversation");
   }
+  if (!ready && !error)
+    return (
+      <View style={s.empty}>
+        <Brand />
+      </View>
+    );
+  if (Platform.OS === "ios" && ready && !data.introduced)
+    return (
+      <SafeAreaProvider>
+        <SafeAreaView style={[s.root, { backgroundColor: "white" }]}>
+          <ScrollView
+            contentContainerStyle={{
+              flexGrow: 1,
+              justifyContent: "center",
+              alignItems: "center",
+              padding: 26,
+              gap: 22,
+            }}
+          >
+            <Brand />
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
+            >
+              <Image
+                source={inventory[0].photo}
+                style={{
+                  width: 112,
+                  height: 132,
+                  borderRadius: 22,
+                  transform: [{ rotate: "-7deg" }],
+                }}
+              />
+              <ArrowRightLeft size={28} color={orange} />
+              <Image
+                source={market[0].photo}
+                style={{
+                  width: 112,
+                  height: 132,
+                  borderRadius: 22,
+                  transform: [{ rotate: "7deg" }],
+                }}
+              />
+            </View>
+            <Text style={[s.h, { textAlign: "center" }]}>
+              Everything has value.
+            </Text>
+            <Text style={{ fontSize: 17, lineHeight: 24, textAlign: "center" }}>
+              Swipe right on the drone to try a match. Add your Xbox and
+              controller, then offer $100 to balance the trade.
+            </Text>
+            <View
+              style={{
+                backgroundColor: "#fff2e9",
+                borderRadius: 18,
+                padding: 18,
+                gap: 6,
+              }}
+            >
+              <Text style={s.bold}>TestFlight demo</Text>
+              <Text style={{ lineHeight: 21 }}>
+                These are sample traders. Listings, offers and messages stay on
+                this device. Use test photos and details only.
+              </Text>
+            </View>
+            <View style={{ width: "100%" }}>
+              {button(
+                "Start exploring",
+                () => set({ ...data, introduced: true }),
+                true,
+              )}
+            </View>
+          </ScrollView>
+        </SafeAreaView>
+      </SafeAreaProvider>
+    );
   const conversations = market.filter((x) => messages[x.id] || x.id === 0);
   const list = market.filter((x) => likes.includes(x.id));
   const dollar = (v: string) => v.replace(/\D/g, "").slice(0, 6);
@@ -393,7 +469,26 @@ export default function Home() {
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{ gap: 15, paddingBottom: 30 }}
               >
-                {panel === "Filters" ? (
+                {panel === "Remove listing?" ? (
+                  <>
+                    <Text>
+                      Remove {item.title} from this device? Past demo messages
+                      will stay in your inbox.
+                    </Text>
+                    {button(
+                      "Remove listing",
+                      () => {
+                        set({
+                          ...data,
+                          mine: mine.filter((x) => x.id !== item.id),
+                        });
+                        close();
+                      },
+                      true,
+                    )}
+                    {button("Cancel", () => show("Listing"))}
+                  </>
+                ) : panel === "Filters" ? (
                   <>
                     <Text style={s.bold}>Distance from Miami</Text>
                     <View style={s.row}>
@@ -472,7 +567,7 @@ export default function Home() {
                           ...data,
                           mine: [
                             {
-                              id: 100 + mine.length,
+                              id: Math.max(99, ...mine.map((x) => x.id)) + 1,
                               title,
                               detail,
                               price: Number(price),
@@ -593,6 +688,11 @@ export default function Home() {
                         <Text>
                           {item.detail} · Wants {item.wants}
                         </Text>
+                        {item.owner === "You" &&
+                          item.id >= 100 &&
+                          button("Remove my listing", () =>
+                            show("Remove listing?"),
+                          )}
                         {item.owner !== "You" && (
                           <>
                             {panel === "It’s a match!" && (
