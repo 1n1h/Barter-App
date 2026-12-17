@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Pressable,
-  ImageBackground,
+  Image,
   PanResponder,
   Animated,
   StyleSheet,
@@ -76,11 +76,12 @@ export function Deck({ item, saved, save, choose, open }: Props) {
         ],
       }}
     >
-      <ImageBackground
-        source={item.photo}
-        style={{ flex: 1 }}
-        resizeMode="cover"
-      >
+      <View style={{ flex: 1 }}>
+        <Image
+          source={item.photo}
+          style={{ position: "absolute", width: "100%", height: "100%" }}
+          resizeMode="cover"
+        />
         <LinearGradient
           colors={["transparent", "#00000018", "#000000db"]}
           locations={[0, 0.32, 1]}
@@ -94,7 +95,7 @@ export function Deck({ item, saved, save, choose, open }: Props) {
           <Text style={s.big}>{item.title}</Text>
           <Text style={s.big}>${item.price}</Text>
           <Text style={s.info}>
-            {item.detail} · {item.miles} mi away
+            {item.detail} � {item.miles} mi away
           </Text>
           <View style={{ flexDirection: "row", gap: 7 }}>
             <Repeat2 color="white" size={20} />
@@ -137,7 +138,7 @@ export function Deck({ item, saved, save, choose, open }: Props) {
             <ArrowRightLeft color="white" size={35} />
           </Pressable>
         </View>
-      </ImageBackground>
+      </View>
     </Animated.View>
   );
 }
