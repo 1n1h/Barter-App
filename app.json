@@ -1,0 +1,1 @@
+{"expo":{"name":"Barter","scheme":"barter","slug":"barter-app","orientation":"portrait","userInterfaceStyle":"light","plugins":["expo-router",["expo-image-picker",{"microphonePermission":false,"photosPermission":"Select a photo for your Barter listing."}]]}}
