@@ -95,7 +95,7 @@ export function Deck({ item, saved, save, choose, open }: Props) {
           <Text style={s.big}>{item.title}</Text>
           <Text style={s.big}>${item.price}</Text>
           <Text style={s.info}>
-            {item.detail} � {item.miles} mi away
+            {item.detail} · {item.miles} mi away
           </Text>
           <View style={{ flexDirection: "row", gap: 7 }}>
             <Repeat2 color="white" size={20} />
