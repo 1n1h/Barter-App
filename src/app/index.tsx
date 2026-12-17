@@ -19,7 +19,7 @@ import {
   MessageCircle,
   MapPin,
   SlidersHorizontal,
-  LayoutGrid,
+  List,
   GalleryHorizontalEnd,
   Plus,
   X,
@@ -64,30 +64,39 @@ function button(
     </Pressable>
   );
 }
-function grid(items: Listing[], open: (x: Listing) => void) {
+function listingRows(items: Listing[], open: (x: Listing) => void) {
   return (
-    <View
-      style={{
-        flexDirection: "row",
-        flexWrap: "wrap",
-        justifyContent: "space-between",
-        rowGap: 20,
-      }}
-    >
+    <View>
       {items.map((x) => (
         <Pressable
           key={x.id}
-          style={{ width: "48%", gap: 4 }}
+          accessibilityRole="button"
           onPress={() => open(x)}
+          style={({ pressed }) => [
+            s.listing,
+            pressed && { backgroundColor: "#fff4ec" },
+          ]}
         >
-          <Image
-            source={x.photo}
-            style={{ width: "100%", aspectRatio: 1.2, borderRadius: 17 }}
-          />
-          <Text style={s.bold}>{x.title}</Text>
-          <Text style={{ fontSize: 16 }}>
-            ${x.price} {x.miles ? " · " + x.miles + " mi" : ""}
-          </Text>
+          <View style={s.frame}>
+            <Image source={x.photo} blurRadius={20} style={s.picture} />
+            <Image source={x.photo} resizeMode="contain" style={s.picture} />
+          </View>
+          <View style={{ flex: 1, gap: 5 }}>
+            <Text numberOfLines={2} style={{ fontWeight: "700", fontSize: 17 }}>
+              {x.title}
+            </Text>
+            <Text style={{ fontWeight: "800", fontSize: 18 }}>
+              {"$" + x.price}
+            </Text>
+            <Text style={s.meta} numberOfLines={1}>
+              {x.service ? "Service" : x.detail}
+              {x.miles ? " · " + x.miles + " mi" : ""}
+            </Text>
+            <Text style={s.meta} numberOfLines={1}>
+              {x.wants === "Open to offers" ? x.wants : "Wants " + x.wants}
+            </Text>
+          </View>
+          <ChevronRight size={18} color="#999" />
         </Pressable>
       ))}
     </View>
@@ -100,7 +109,7 @@ function row(x: Listing, action: () => void, subtitle: string) {
       style={[s.row, { paddingVertical: 9 }]}
       onPress={action}
     >
-      <Image source={x.photo} style={s.thumb} />
+      <Image source={x.photo} style={s.thumb} resizeMode="contain" />
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={s.bold}>
           {x.owner === "You" ? x.title : x.owner + " · " + x.title}
@@ -133,7 +142,7 @@ export default function Home() {
   const [q, query] = useState(""),
     [radius, range] = useState(15),
     [type, filter] = useState("All"),
-    [tiles, view] = useState(false),
+    [listMode, view] = useState(false),
     [passed, skip] = useState<number[]>([]);
   const [panel, show] = useState(""),
     [item, select] = useState(market[0]),
@@ -238,10 +247,10 @@ export default function Home() {
                     <Bookmark size={19} />
                   </Pressable>
                   <Pressable
-                    accessibilityLabel="Grid"
+                    accessibilityLabel="List"
                     onPress={() => view(true)}
                   >
-                    <LayoutGrid size={21} color={tiles ? orange : "black"} />
+                    <List size={21} color={listMode ? orange : "black"} />
                   </Pressable>
                   <Pressable
                     accessibilityLabel="Cards"
@@ -249,13 +258,13 @@ export default function Home() {
                   >
                     <GalleryHorizontalEnd
                       size={21}
-                      color={!tiles ? orange : "black"}
+                      color={!listMode ? orange : "black"}
                     />
                   </Pressable>
                 </View>
               </View>
-              {tiles && results.length ? (
-                <ScrollView>{grid(results, (x) => open(x))}</ScrollView>
+              {listMode && results.length ? (
+                <ScrollView>{listingRows(results, (x) => open(x))}</ScrollView>
               ) : first ? (
                 <Deck
                   key={first.id}
@@ -275,7 +284,7 @@ export default function Home() {
                       : "No nearby results"}
                   </Text>
                   {button(
-                    results.length ? "Review grid" : "Clear filters",
+                    results.length ? "Review listings" : "Clear filters",
                     () => {
                       if (results.length) view(true);
                       else {
@@ -293,7 +302,9 @@ export default function Home() {
           ) : (
             <>
               <View style={s.row}>
-                <Text style={s.h}>{tab}</Text>
+                <Text style={s.h}>
+                  {tab === "Inventory" ? "My Listings" : tab}
+                </Text>
                 {tab === "Inventory" && (
                   <Pressable
                     accessibilityLabel="Add listing"
@@ -310,7 +321,7 @@ export default function Home() {
               </View>
               <ScrollView contentContainerStyle={{ gap: 12 }}>
                 {tab === "Inventory" ? (
-                  grid(mine, (x) => open(x))
+                  listingRows(mine, (x) => open(x))
                 ) : tab === "Matches" ? (
                   <>
                     {!list.length && (
@@ -354,8 +365,12 @@ export default function Home() {
                   style={{ alignItems: "center", gap: 4, flex: 1 }}
                 >
                   <Icon size={23} color={color} />
-                  <Text style={{ color, fontSize: 12, fontWeight: "600" }}>
-                    {t}
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    style={{ color, fontSize: 11, fontWeight: "600" }}
+                  >
+                    {t === "Inventory" ? "My Listings" : t}
                   </Text>
                 </Pressable>
               );
@@ -394,7 +409,7 @@ export default function Home() {
                 ) : panel === "Saved" ? (
                   <>
                     {saved.length ? (
-                      grid(
+                      listingRows(
                         market.filter((x) => saved.includes(x.id)),
                         (x) => open(x),
                       )
@@ -408,7 +423,13 @@ export default function Home() {
                       {button("Product", () => kind(false), !service)}
                       {button("Service", () => kind(true), service)}
                     </View>
-                    {photo && <Image source={{ uri: photo }} style={s.thumb} />}
+                    {photo && (
+                      <Image
+                        source={{ uri: photo }}
+                        style={s.thumb}
+                        resizeMode="contain"
+                      />
+                    )}
                     {button("Choose photo", async () => {
                       try {
                         const r = await Picker.launchImageLibraryAsync({
@@ -482,6 +503,7 @@ export default function Home() {
                   <>
                     <Image
                       source={item.photo}
+                      resizeMode="contain"
                       style={{
                         width: "100%",
                         height: panel === "Listing" ? 260 : 135,
@@ -655,6 +677,23 @@ const s = StyleSheet.create({
   },
   h: { fontWeight: "900", fontSize: 30, letterSpacing: -1 },
   bold: { fontSize: 16, fontWeight: "700" },
+  listing: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "#eee",
+  },
+  frame: {
+    width: 108,
+    height: 108,
+    borderRadius: 16,
+    overflow: "hidden",
+    backgroundColor: "#f3f3f3",
+  },
+  picture: { position: "absolute", height: "100%", width: "100%" },
+  meta: { fontSize: 13, color: "#56575c" },
   thumb: { width: 64, height: 64, borderRadius: 13 },
   empty: { flex: 1, justifyContent: "center", alignItems: "center", gap: 14 },
 });
